@@ -26,7 +26,7 @@ jobs:
 
       - name: Plan AST-Weighted Mutation Slices
         id: plan
-        uses: TheTrueSCU/hexaqual/.github/actions/mutate-plan@7981788eea94e3a37cb5e24d4d30a07b1bc0bab4 # v0.13.0
+        uses: TheTrueSCU/hexaqual/.github/actions/mutate-plan@b730a8c6e7e2e9a781f6581760756a290aa372e5 # v0.13.1
         with:
           mode: slices
           root: src/hexaflow
@@ -82,7 +82,7 @@ jobs:
 
       - name: Connect to Hexaqueue Cluster (Cloud Execution)
         if: steps.cluster-probe.outputs.status == 'healthy'
-        uses: TheTrueSCU/hexaqueue@1e7b3c4625c82bece17dbc9eafc72664e4bd501c # v0.12.1
+        uses: TheTrueSCU/hexaqueue@5a6bc4a2325d7002e8ba96dc78c9f8440e980f8e # v0.12.2
         with:
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
           version: ">=0.12.1"
