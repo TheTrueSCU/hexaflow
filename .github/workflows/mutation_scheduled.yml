@@ -94,11 +94,11 @@ jobs:
           HEXAQUEUE_TIMEOUT: "3300"
           HEXAQUEUE_RUN_ID_FILE: ${{ runner.temp }}/hexaqueue-active-run.id
         run: |
-          CLUSTER_FLAGS=""
+          CLUSTER_ARGS=()
           if [ "${{ steps.cluster-probe.outputs.status }}" = "healthy" ]; then
-            CLUSTER_FLAGS="--cluster hexaqueue"
+            CLUSTER_ARGS=(--cluster hexaqueue)
           fi
-          uv run hexaqual mutate run --targets "${{ matrix.targets }}" -e gremlins -w auto --batch-size 10 -n auto $CLUSTER_FLAGS
+          uv run hexaqual mutate run --targets "${{ matrix.targets }}" -e gremlins -w auto --batch-size 10 -n auto "${CLUSTER_ARGS[@]}"
 
       - name: Cancel Orphaned Hexaqueue Mutation Run (On Failure/Cancel)
         if: (cancelled() || failure()) && steps.cluster-probe.outputs.status == 'healthy'
