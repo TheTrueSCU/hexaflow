@@ -693,7 +693,7 @@ provides-extras = ["sentry"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "hexaqual", extras = ["all"], specifier = ">=0.13.0" },
+    { name = "hexaqual", extras = ["all"], specifier = ">=0.14.0" },
     { name = "hypothesis", specifier = ">=6.168.0" },
     { name = "playwright", specifier = ">=1.50.0" },
     { name = "pre-commit", specifier = ">=4.6.2" },
@@ -708,7 +708,7 @@ dev = [
 
 [[package]]
 name = "hexaqual"
-version = "0.13.0"
+version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "complexipy" },
@@ -720,14 +720,15 @@ dependencies = [
     { name = "inline-snapshot" },
     { name = "libcst" },
     { name = "pydantic" },
+    { name = "pytest" },
     { name = "pytest-archon" },
     { name = "pyyaml" },
     { name = "rich" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/39/3e/193612c2802b3a3194c5d1923b0e12c3ea75e5d3d233e2fc3cfe4a67a63c/hexaqual-0.13.0.tar.gz", hash = "sha256:5701baff9a0a3d0f9a1b904e582d85d121c5f4d0afc5a3605e2f96ec3ed259f5", size = 6682292, upload-time = "2026-11-27T00:23:43.276Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ea/20/bbdd057e4417203ad58e2d96199cf31057fa064c932c28957176abf3f77d/hexaqual-0.14.0.tar.gz", hash = "sha256:62ed89df1ddf577751ea536ee1963bd70d992b590d52e0962c937a9f1f84a094", size = 6705925, upload-time = "2026-12-03T23:34:47.015Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/03/7a/8d70e6630bc092836ed5869628f1bc2062a068787c1e36a8f2429f9a11aa/hexaqual-0.13.0-py3-none-any.whl", hash = "sha256:34750a979c85a33a0e9788411ab5d702af7e82d6a6e6c2033609511766727b06", size = 355584, upload-time = "2026-11-27T00:23:41.507Z" },
+    { url = "https://files.pythonhosted.org/packages/f6/f0/5ca3b1b2b9c9739112d3ae5ad4df19efb0f50a649fab4bf65f41c9ac10f5/hexaqual-0.14.0-py3-none-any.whl", hash = "sha256:804a8f3c18095cb6cbfc7fc8d4ee88f9fe4c7ea551ee663ffa831d5f0216f208", size = 373990, upload-time = "2026-12-03T23:34:45.522Z" },
 ]
 
 [package.optional-dependencies]
