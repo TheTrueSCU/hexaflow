@@ -53,28 +53,48 @@ jobs:
     name: Cluster Reachability & Health Probe
     runs-on: ubuntu-latest
     outputs:
-      cluster_ready: ${{ steps.probe.outputs.cluster_ready }}
+      cluster_ready: ${{ steps.local_override.outputs.cluster_ready || steps.probe.outputs.cluster_ready }}
+      cluster_host: ${{ steps.probe.outputs.cluster_host }}
+      ci_mode: ${{ steps.probe.outputs.mode || 'sync' }}
     steps:
+      - name: Check PR Local-Only Override Label
+        id: local_override
+        if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:local-only')
+        run: |
+          echo "cluster_ready=false" >> "$GITHUB_OUTPUT"
+          {
+            echo "### ⚠️ CI Override Active: \`ci:local-only\`"
+            echo ""
+            echo "Bypassing Hexaqueue cluster probe and forcing local GitHub-hosted runner execution (requested via PR label; actor: \`${{ github.actor }}\`)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.local_override.outputs.cluster_ready != 'false'
 
       - name: Install uv
+        if: steps.local_override.outputs.cluster_ready != 'false'
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
 
       - name: Set up Python
+        if: steps.local_override.outputs.cluster_ready != 'false'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
 
       - name: Probe Hexaqueue Cloud Fleet
         id: probe
-        uses: TheTrueSCU/hexaqueue@5a6bc4a2325d7002e8ba96dc78c9f8440e980f8e # v0.12.2
+        if: steps.local_override.outputs.cluster_ready != 'false'
+        uses: TheTrueSCU/hexaqueue@38da052d98eaf11d742fa7113b6ee42772cd46b5 # v0.13.0
         with:
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
-          version: ">=0.12.1"
+          version: ">=0.13.0"
           probe-only: "true"
           step-summary: "true"
+          mode: "auto"
+          async-ci: ${{ vars.HEXAQUEUE_ASYNC_CI == 'true' }}
+          local-only: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:local-only') }}
 
   # =========================================================================
   # Stage 2: Unit / Integration Tests & Code Coverage
@@ -207,12 +227,13 @@ jobs:
 
       - name: Connect to Hexaqueue Cluster (Cloud Execution)
         if: needs.cluster-probe.outputs.cluster_ready == 'true'
-        uses: TheTrueSCU/hexaqueue@5a6bc4a2325d7002e8ba96dc78c9f8440e980f8e # v0.12.2
+        uses: TheTrueSCU/hexaqueue@38da052d98eaf11d742fa7113b6ee42772cd46b5 # v0.13.0
         with:
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
-          version: ">=0.12.1"
+          version: ">=0.13.0"
           auto-tunnel: "true"
           step-summary: "false"
+          mode: ${{ needs.cluster-probe.outputs.ci_mode }}
 
       - name: Run Mutation Testing via Hexaqueue Cloud
         if: needs.cluster-probe.outputs.cluster_ready == 'true'
@@ -252,6 +273,7 @@ jobs:
       pull-requests: write
       issues: write
       actions: read
+      statuses: write
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -277,19 +299,54 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_MODE: ${{ needs.cluster-probe.outputs.ci_mode }}
+          CLUSTER_READY: ${{ needs.cluster-probe.outputs.cluster_ready }}
+          MUTATION_RESULT: ${{ needs.mutation-verification.result }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          uv run hexaqual gh ci-duration --workflow CI --branch main --summary --pr "${{ github.event.pull_request.number }}" || true
+          PR_ARGS=()
+          if [ "${CI_MODE}" != "async" ] || [ "${CLUSTER_READY}" != "true" ] || [ "${MUTATION_RESULT}" != "success" ]; then
+            if [ -n "${PR_NUMBER}" ]; then
+              PR_ARGS=(--pr "${PR_NUMBER}")
+            fi
+          fi
+          uv run hexaqual gh ci-duration --workflow CI --branch main --summary "${PR_ARGS[@]}" || true
 
       - name: Verify All Upstream Jobs Succeeded or Skipped
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CI_MODE: ${{ needs.cluster-probe.outputs.ci_mode }}
+          CLUSTER_READY: ${{ needs.cluster-probe.outputs.cluster_ready }}
+          MUTATION_RESULT: ${{ needs.mutation-verification.result }}
         run: |
           echo "Evaluating CI pipeline status:"
           echo "  Pre-Commit Quality Gate:      ${{ needs.quality-gate.result }}"
+          echo "  Cluster Probe:                ${{ needs.cluster-probe.result }}"
           echo "  Unit & Integration Tests:     ${{ needs.test-suite.result }}"
           echo "  Property-Based Fuzzing:       ${{ needs.hypothesis-fuzzing.result }}"
           echo "  Mutation Testing:             ${{ needs.mutation-verification.result }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            if [ "${{ contains(github.event.pull_request.labels.*.name, 'ci:local-only') }}" = "true" ]; then
+              echo "  ⚠️ Override Label Active:     ci:local-only"
+              echo "⚠️ **CI Override Active**: \`ci:local-only\` (forced local runner execution)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            if [ "${{ contains(github.event.pull_request.labels.*.name, 'ci:skip-mutation') }}" = "true" ]; then
+              echo "  ⚠️ Override Label Active:     ci:skip-mutation"
+              echo "⚠️ **CI Override Active**: \`ci:skip-mutation\` (mutation verification bypassed)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            if [ "${{ contains(github.event.pull_request.labels.*.name, 'ci:sync') }}" = "true" ]; then
+              echo "  ⚠️ Override Label Active:     ci:sync"
+              echo "⚠️ **CI Override Active**: \`ci:sync\` (forced synchronous execution)" >> "$GITHUB_STEP_SUMMARY"
+            elif [ "${{ contains(github.event.pull_request.labels.*.name, 'ci:async') }}" = "true" ]; then
+              echo "  ⚠️ Override Label Active:     ci:async"
+              echo "⚠️ **CI Override Active**: \`ci:async\` (forced asynchronous execution)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
 
           results=(
             "${{ needs.quality-gate.result }}"
+            "${{ needs.cluster-probe.result }}"
             "${{ needs.test-suite.result }}"
             "${{ needs.hypothesis-fuzzing.result }}"
             "${{ needs.mutation-verification.result }}"
@@ -298,8 +355,26 @@ jobs:
           for res in "${results[@]}"; do
             if [ "$res" = "failure" ] || [ "$res" = "cancelled" ]; then
               echo "::error::One or more upstream CI jobs failed or were cancelled."
+              gh api "repos/${{ github.repository }}/statuses/${HEAD_SHA}" \
+                -f state="failure" \
+                -f context="ci-success" \
+                -f description="CI Part 1 failed or cancelled" || true
               exit 1
             fi
           done
 
-          echo "🎉 All required CI jobs completed successfully (or were cleanly skipped)."
+          if [ "$CI_MODE" = "async" ] && [ "$CLUSTER_READY" = "true" ] && [ "$MUTATION_RESULT" = "success" ]; then
+            echo "⏳ Async CI enabled with active cluster and dispatched mutation run: deferring ci-success Commit Status to ci-finalize.yml."
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo "> [!NOTE]"
+                echo "> **Async Mutation Run In Progress** — \`ci-finalize.yml\` will post the final \`ci-success\` Commit Status and update the PR duration summary once the Hexaqueue cluster run completes."
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            gh api "repos/${{ github.repository }}/statuses/${HEAD_SHA}" \
+              -f state="success" \
+              -f context="ci-success" \
+              -f description="All required CI checks passed (sync/local)" || true
+            echo "🎉 All required CI jobs completed successfully (or were cleanly skipped)."
+          fi
