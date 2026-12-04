@@ -66,6 +66,21 @@ WORKFLOW_CASES: tuple[WorkflowTestCase, ...] = (
             "ci-success",
         ),
     ),
+    WorkflowTestCase(
+        name="repository-dispatch-triggers-ci-finalize",
+        workflow_file="ci-finalize.yml",
+        event_name="repository_dispatch",
+        event_payload={
+            "action": "hexaqueue-run-completed",
+            "client_payload": {
+                "gh_run_id": "12345",
+                "head_sha": "d" * 40,
+                "hexaqueue_run_id": "run-1",
+                "status": "COMPLETED",
+            },
+        },
+        expected_jobs_run=("ci-success",),
+    ),
 )
 
 

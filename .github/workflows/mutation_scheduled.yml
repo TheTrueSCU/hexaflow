@@ -82,10 +82,10 @@ jobs:
 
       - name: Connect to Hexaqueue Cluster (Cloud Execution)
         if: steps.cluster-probe.outputs.status == 'healthy'
-        uses: TheTrueSCU/hexaqueue@5a6bc4a2325d7002e8ba96dc78c9f8440e980f8e # v0.12.2
+        uses: TheTrueSCU/hexaqueue@38da052d98eaf11d742fa7113b6ee42772cd46b5 # v0.13.0
         with:
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
-          version: ">=0.12.1"
+          version: ">=0.13.0"
           auto-tunnel: "true"
           step-summary: "false"
 
