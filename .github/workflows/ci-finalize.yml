@@ -18,4 +18,4 @@ jobs:
       issues: write
     steps:
       - name: Finalize Async CI Status
-        uses: TheTrueSCU/hexaqueue/.github/actions/finalize-async@ca1ec263a628b3f9ea2f67e7c05e0272f8351bb5 # hexaqueue#273
+        uses: TheTrueSCU/hexaqueue/.github/actions/finalize-async@4a604a0a6d7b166f0f23ad6928bbac99e2b9ed65 # hexaqueue#283
