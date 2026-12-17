@@ -126,3 +126,7 @@ forbidden_modules = [
     "hexaflow.adapters",
     "hexaflow.cli",
 ]
+
+[tool.uv]
+exclude-newer = "7 days"
+exclude-newer-package = { hexaqual = false }
