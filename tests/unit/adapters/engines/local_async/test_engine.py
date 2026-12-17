@@ -807,7 +807,10 @@ def test_engine_sentry_inactive_fallback(monkeypatch) -> None:
     stage = StageDefinition(name="fail_stage", steps=(step_fail,))
     wf = WorkflowDefinition(name="sentry_inactive_wf", stages=(stage,))
 
-    with patch("hexaflow.adapters.engines.local_async.optional_dependency", return_value=None):
+    with patch(
+        "hexaflow.adapters.engines.local_async.trampolines.optional_dependency",
+        return_value=None,
+    ):
         res = engine.run(wf)
     status = res.status
     assert status == WorkflowStatus.SUSPENDED

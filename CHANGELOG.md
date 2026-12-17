@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.5] - 2026-12-16
+
+### Refactored
+- Modularized `hexaflow.dsl.builder` (extracting `_StepBuilder` and `_StageContext` to `hexaflow.dsl.step_builder`) and `hexaflow.adapters.engines.local_async` into a cohesive subpackage (`engine`, `step_runner`, `map_runner`, `trampolines`) with 1:1 unit test parity, keeping all `src/` modules `<= 800` lines.
+
 ## [0.5.4] - 2026-11-24
 
 ### Changed
