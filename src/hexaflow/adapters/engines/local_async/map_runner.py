@@ -40,11 +40,14 @@ class _MappedExecutionMixin:
             self,
             ctx: StepContext,
             target_action: Callable[[StepContext], Awaitable[Any]],
-        ) -> Any: ...
+        ) -> Any:
+            raise NotImplementedError
 
-        def _get_process_pool(self) -> concurrent.futures.ProcessPoolExecutor: ...
+        def _get_process_pool(self) -> concurrent.futures.ProcessPoolExecutor:
+            raise NotImplementedError
 
-        def _get_thread_pool(self) -> concurrent.futures.ThreadPoolExecutor: ...
+        def _get_thread_pool(self) -> concurrent.futures.ThreadPoolExecutor:
+            raise NotImplementedError
 
     async def _execute_mapped_step(
         self,

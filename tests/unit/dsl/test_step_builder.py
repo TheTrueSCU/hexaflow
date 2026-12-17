@@ -3,7 +3,8 @@
 from unittest.mock import MagicMock
 
 from hexaflow.domain.models import ExecutionPool, TriggerRule
-from hexaflow.dsl.step_builder import _StageContext, _StepBuilder
+from hexaflow.dsl.builder import _StageContext
+from hexaflow.dsl.step_builder import _StepBuilder
 
 
 def test_step_builder_compiles_definition() -> None:

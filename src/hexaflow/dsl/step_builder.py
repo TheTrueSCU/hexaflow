@@ -5,14 +5,10 @@ Notes/Architectural Intent:
     domain definitions in ``hexaflow.dsl.builder``.
 """
 
-from types import TracebackType
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from hexaflow.domain.models import ExecutionPool, StepDefinition, TriggerRule
 from hexaflow.domain.retry import RetryPolicy
-
-if TYPE_CHECKING:
-    from hexaflow.dsl.builder import Workflow
 
 
 class _StepBuilder:
@@ -82,25 +78,4 @@ class _StepBuilder:
         )
 
 
-class _StageContext:
-    """Dual-mode stage helper supporting decorator, context manager, and direct method syntax."""
-
-    def __init__(self, workflow: "Workflow", stage_name: str) -> None:
-        self.workflow = workflow
-        self.stage_name = stage_name
-
-    def __call__(self, fn: Any) -> Any:
-        """Allow @wf.stage(...) as a decorator over @wf.step."""
-        return fn
-
-    def __enter__(self) -> "Workflow":
-        """Allow with wf.stage(...): syntax."""
-        return self.workflow
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        pass
+__all__ = ["_StepBuilder"]

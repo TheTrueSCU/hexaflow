@@ -26,11 +26,35 @@ from hexaflow.domain.models import (
 )
 from hexaflow.domain.retry import RetryPolicy
 from hexaflow.domain.state import WorkflowExecutionState
-from hexaflow.dsl.step_builder import _StageContext, _StepBuilder
+from hexaflow.dsl.step_builder import _StepBuilder
 from hexaflow.ports.engine import WorkflowEnginePort
 from hexaflow.ports.middleware import StepMiddlewarePort
 from hexaflow.ports.renderer import RenderOptions
 from hexaflow.ports.storage import WorkflowStateStorePort
+
+
+class _StageContext:
+    """Dual-mode stage helper supporting decorator, context manager, and direct method syntax."""
+
+    def __init__(self, workflow: "Workflow", stage_name: str) -> None:
+        self.workflow = workflow
+        self.stage_name = stage_name
+
+    def __call__(self, fn: Any) -> Any:
+        """Allow @wf.stage(...) as a decorator over @wf.step."""
+        return fn
+
+    def __enter__(self) -> "Workflow":
+        """Allow with wf.stage(...): syntax."""
+        return self.workflow
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        pass
 
 
 class Workflow:

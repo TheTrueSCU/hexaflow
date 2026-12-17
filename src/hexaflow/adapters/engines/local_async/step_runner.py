@@ -4,7 +4,7 @@ import asyncio
 import inspect
 import traceback
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol, cast
 
 from hexaflow.adapters.engines.local_async.trampolines import (
     _bind_step_args,
@@ -36,6 +36,24 @@ if TYPE_CHECKING:
     from hexaflow.ports.storage import WorkflowStateStorePort
 
 
+class _MappedStepRunnerProtocol(Protocol):
+    """Typed protocol for delegating mapped step execution to _MappedExecutionMixin."""
+
+    async def _execute_mapped_step(
+        self,
+        state: WorkflowExecutionState,
+        stage: StageDefinition,
+        step: StepDefinition,
+        cached_outputs: dict[str, Any],
+        initial_inputs: dict[str, Any],
+        step_inputs: dict[str, Any],
+        dry_run: bool = False,
+        allow_unsafe: bool = False,
+        fault_injection: dict[str, Exception] | None = None,
+    ) -> list[Any]:
+        raise NotImplementedError
+
+
 class _StepExecutionMixin:
     """Mixin implementing workflow, stage, and single-step execution loops."""
 
@@ -46,24 +64,14 @@ class _StepExecutionMixin:
             self,
             ctx: StepContext,
             target_action: Callable[[StepContext], Awaitable[Any]],
-        ) -> Any: ...
+        ) -> Any:
+            raise NotImplementedError
 
-        def _get_process_pool(self) -> concurrent.futures.ProcessPoolExecutor: ...
+        def _get_process_pool(self) -> concurrent.futures.ProcessPoolExecutor:
+            raise NotImplementedError
 
-        def _get_thread_pool(self) -> concurrent.futures.ThreadPoolExecutor: ...
-
-        async def _execute_mapped_step(
-            self,
-            state: WorkflowExecutionState,
-            stage: StageDefinition,
-            step: StepDefinition,
-            cached_outputs: dict[str, Any],
-            initial_inputs: dict[str, Any],
-            step_inputs: dict[str, Any],
-            dry_run: bool = False,
-            allow_unsafe: bool = False,
-            fault_injection: dict[str, Exception] | None = None,
-        ) -> list[Any]: ...
+        def _get_thread_pool(self) -> concurrent.futures.ThreadPoolExecutor:
+            raise NotImplementedError
 
     async def _execute_workflow(
         self,
@@ -287,7 +295,8 @@ class _StepExecutionMixin:
             step_inputs[dep] = cached_outputs.get(dep)
 
         if step.is_mapped:
-            return await self._execute_mapped_step(
+            mapped_runner = cast("_MappedStepRunnerProtocol", self)
+            return await mapped_runner._execute_mapped_step(
                 state=state,
                 stage=stage,
                 step=step,
