@@ -56,13 +56,14 @@ jobs:
     name: Cluster Reachability & Health Probe
     runs-on: ubuntu-latest
     outputs:
+      attempt: ${{ steps.probe.outputs.attempt }}
       cluster_ready: ${{ steps.probe.outputs.cluster_ready }}
       cluster_host: ${{ steps.probe.outputs.cluster_host }}
       ci_mode: ${{ steps.probe.outputs.ci_mode || 'sync' }}
     steps:
       - name: Probe Hexaqueue Cloud Fleet
         id: probe
-        uses: TheTrueSCU/hexaqueue@a0494a537fbb7c285608ee3ebf54c915628a6c16 # main
+        uses: TheTrueSCU/hexaqueue@4dbdf326c8249bb0e939f59a9e0d4b886a02e1b5 # main
         with:
           role: "probe"
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
@@ -204,20 +205,31 @@ jobs:
 
       - name: Connect to Hexaqueue Cluster (Cloud Execution)
         if: needs.cluster-probe.outputs.cluster_ready == 'true'
-        uses: TheTrueSCU/hexaqueue@a0494a537fbb7c285608ee3ebf54c915628a6c16 # main
+        uses: TheTrueSCU/hexaqueue@4dbdf326c8249bb0e939f59a9e0d4b886a02e1b5 # main
         with:
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
           version: ">=0.13.0"
           auto-tunnel: "true"
           step-summary: "false"
           mode: ${{ needs.cluster-probe.outputs.ci_mode }}
+          fail-fast: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'ci:fail-fast') }}
+
+      - name: Rerun Failed Jobs via Hexaqueue Cloud
+        id: rerun
+        if: needs.cluster-probe.outputs.cluster_ready == 'true' && vars.HEXAQUEUE_UNIFIED_RUN == 'true' && github.run_attempt > 1
+        uses: TheTrueSCU/hexaqueue@4dbdf326c8249bb0e939f59a9e0d4b886a02e1b5 # main
+        with:
+          role: rerun
+          hexaqueue-run-id: github-action-${{ github.event.repository.name }}-${{ github.run_id }}-attempt-${{ needs.cluster-probe.outputs.attempt }}
+          probe-attempt: ${{ needs.cluster-probe.outputs.attempt }}
+          mode: ${{ needs.cluster-probe.outputs.ci_mode }}
 
       - name: Run Mutation Testing via Hexaqueue Cloud
-        if: needs.cluster-probe.outputs.cluster_ready == 'true'
+        if: needs.cluster-probe.outputs.cluster_ready == 'true' && steps.rerun.outputs.reran != 'true'
         env:
           HEXAQUEUE_TIMEOUT: "3300"
           HEXAQUEUE_RUN_ID_FILE: ${{ runner.temp }}/hexaqueue-active-run.id
-          HEXAQUEUE_RUN_ID: ${{ vars.HEXAQUEUE_UNIFIED_RUN == 'true' && format('github-action-{0}-{1}', github.event.repository.name, github.run_id) || '' }}
+          HEXAQUEUE_RUN_ID: ${{ vars.HEXAQUEUE_UNIFIED_RUN == 'true' && format('github-action-{0}-{1}-attempt-{2}', github.event.repository.name, github.run_id, github.run_attempt) || '' }}
         run: uv run hexaqual mutate run --targets "${{ matrix.targets }}" -e gremlins -w auto --batch-size 10 -n auto --cluster hexaqueue
 
       - name: Run Mutation Testing Locally (Fallback)

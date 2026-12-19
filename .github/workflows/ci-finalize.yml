@@ -18,6 +18,6 @@ jobs:
       issues: write
     steps:
       - name: Finalize Async CI Status
-        uses: TheTrueSCU/hexaqueue@a0494a537fbb7c285608ee3ebf54c915628a6c16 # main
+        uses: TheTrueSCU/hexaqueue@4dbdf326c8249bb0e939f59a9e0d4b886a02e1b5 # main
         with:
           role: "finalize"
