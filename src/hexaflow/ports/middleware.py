@@ -46,7 +46,6 @@ class StepMiddlewarePort(Protocol):
         Raises:
             Exception: Any exception raised by the step action or downstream middlewares.
         """
-        ...
 
 
 __all__ = [
