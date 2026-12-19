@@ -904,7 +904,9 @@ def test_initial_inputs_deepcopied_isolation() -> None:
     engine = AsyncioWorkflowEngine(state_store=store)
 
     def _mutate(ctx: StepContext) -> str:
-        ctx.inputs["nested"]["counter"] += 10
+        nested = ctx.inputs["nested"]
+        assert isinstance(nested, dict)
+        nested["counter"] += 10
         return "done"
 
     step_1 = StepDefinition(name="s1", action=_mutate)
@@ -914,7 +916,9 @@ def test_initial_inputs_deepcopied_isolation() -> None:
     init = {"nested": {"counter": 1}}
     res = engine.run(wf, initial_inputs=init)
     assert res.status == WorkflowStatus.COMPLETED
-    assert res.initial_inputs["nested"]["counter"] == 1
+    res_nested = res.initial_inputs["nested"]
+    assert isinstance(res_nested, dict)
+    assert res_nested["counter"] == 1
 
 
 def test_restart_handles_corrupt_checkpoint_store(monkeypatch) -> None:
@@ -1258,7 +1262,9 @@ def test_mapped_sub_step_middleware_modifies_item() -> None:
     class ItemDoublerMiddleware:
         def __call__(self, ctx: StepContext, next_call: Any) -> Any:
             if "item" in ctx.inputs:
-                ctx.inputs["item"] = ctx.inputs["item"] * 2
+                item = ctx.inputs["item"]
+                assert isinstance(item, int)
+                ctx.inputs["item"] = item * 2
             return next_call(ctx)
 
     engine.use(ItemDoublerMiddleware())

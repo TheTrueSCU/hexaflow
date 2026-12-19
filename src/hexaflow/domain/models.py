@@ -6,9 +6,9 @@ Notes/Architectural Intent:
     topological sorting and barrier mappings.
 """
 
+from collections.abc import Callable
 from enum import StrEnum
 from graphlib import CycleError, TopologicalSorter
-from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -121,8 +121,8 @@ class StepDefinition(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True, frozen=True)
 
     name: str = Field(description="Unique identifier for this step within the workflow.")
-    action: Any = Field(description="Forward executable callable or coroutine.")
-    compensation: Any | None = Field(
+    action: Callable[..., object] = Field(description="Forward executable callable or coroutine.")
+    compensation: Callable[..., object] | None = Field(
         default=None, description="Optional rollback callable if workflow is aborted."
     )
     depends_on: tuple[str, ...] = Field(
@@ -165,7 +165,7 @@ class StepDefinition(BaseModel):
         default=False,
         description="True if step mutates external state (databases, APIs, filesystem).",
     )
-    dry_run: Any | None = Field(
+    dry_run: object = Field(
         default=None,
         description="Mock return value or mock callable for dry-run simulation mode.",
     )
@@ -174,7 +174,7 @@ class StepDefinition(BaseModel):
         ge=0.0,
         description="Estimated execution duration in seconds for critical path analysis.",
     )
-    metadata: dict[str, Any] = Field(
+    metadata: dict[str, object] = Field(
         default_factory=dict,
         description="Arbitrary execution metadata (e.g. cluster resources, hardware requirements, tags).",
     )
