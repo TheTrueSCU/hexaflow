@@ -6,7 +6,6 @@ Notes/Architectural Intent:
 """
 
 from abc import ABC, abstractmethod
-from typing import Any
 
 from hexaflow.domain.models import WorkflowDefinition
 from hexaflow.domain.state import WorkflowExecutionState
@@ -24,7 +23,7 @@ class WorkflowEnginePort(ABC):
     def run(
         self,
         workflow: WorkflowDefinition,
-        initial_inputs: dict[str, Any] | None = None,
+        initial_inputs: dict[str, object] | None = None,
         skip_steps: set[str] | list[str] | None = None,
         dry_run: bool = False,
         allow_unsafe: bool = False,
@@ -48,7 +47,7 @@ class WorkflowEnginePort(ABC):
     async def run_async(
         self,
         workflow: WorkflowDefinition,
-        initial_inputs: dict[str, Any] | None = None,
+        initial_inputs: dict[str, object] | None = None,
         skip_steps: set[str] | list[str] | None = None,
         dry_run: bool = False,
         allow_unsafe: bool = False,
@@ -73,7 +72,7 @@ class WorkflowEnginePort(ABC):
         self,
         run_id: str,
         workflow: WorkflowDefinition,
-        patch_inputs: dict[str, Any] | None = None,
+        patch_inputs: dict[str, object] | None = None,
         skip_steps: set[str] | list[str] | None = None,
     ) -> WorkflowExecutionState:
         """Synchronously resume a suspended workflow run from its latest checkpoints.
@@ -93,7 +92,7 @@ class WorkflowEnginePort(ABC):
         self,
         run_id: str,
         workflow: WorkflowDefinition,
-        patch_inputs: dict[str, Any] | None = None,
+        patch_inputs: dict[str, object] | None = None,
         skip_steps: set[str] | list[str] | None = None,
     ) -> WorkflowExecutionState:
         """Asynchronously resume a suspended workflow run from its latest checkpoints.
@@ -114,7 +113,7 @@ class WorkflowEnginePort(ABC):
         run_id: str,
         workflow: WorkflowDefinition,
         to_step: str,
-        patch_inputs: dict[str, Any] | None = None,
+        patch_inputs: dict[str, object] | None = None,
         skip_steps: set[str] | list[str] | None = None,
     ) -> WorkflowExecutionState:
         """Synchronously rewind execution state to before a step and resume.
@@ -136,7 +135,7 @@ class WorkflowEnginePort(ABC):
         run_id: str,
         workflow: WorkflowDefinition,
         to_step: str,
-        patch_inputs: dict[str, Any] | None = None,
+        patch_inputs: dict[str, object] | None = None,
         skip_steps: set[str] | list[str] | None = None,
     ) -> WorkflowExecutionState:
         """Asynchronously rewind execution state to before a step and resume.

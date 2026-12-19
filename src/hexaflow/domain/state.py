@@ -9,7 +9,6 @@ Notes/Architectural Intent:
 import copy
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -60,17 +59,17 @@ class StepContext(BaseModel):
     stage_name: str = Field(description="Name of the stage enclosing this step.")
     step_name: str = Field(description="Identifier name of the currently executing step.")
     attempt_number: int = Field(default=1, description="Current retry attempt number (1-indexed).")
-    inputs: dict[str, Any] = Field(
+    inputs: dict[str, object] = Field(
         default_factory=dict, description="Resolved input arguments passed to this step."
     )
-    output: Any = Field(
+    output: object = Field(
         default=None,
         description="Output payload result of the step, available during compensation.",
     )
     checkpoint_dir: str | None = Field(
         default=None, description="Path to the scratch directory for this step."
     )
-    metadata: dict[str, Any] = Field(
+    metadata: dict[str, object] = Field(
         default_factory=dict, description="Ambient execution and middleware metadata dictionary."
     )
 
@@ -96,8 +95,12 @@ class CheckpointRecord(BaseModel):
     attempt_number: int = Field(
         default=1, description="Attempt number when this state was reached."
     )
-    input_payload: Any = Field(default=None, description="Serialized or in-memory input payload.")
-    output_payload: Any = Field(default=None, description="Serialized or in-memory output payload.")
+    input_payload: object = Field(
+        default=None, description="Serialized or in-memory input payload."
+    )
+    output_payload: object = Field(
+        default=None, description="Serialized or in-memory output payload."
+    )
     error_traceback: str | None = Field(
         default=None, description="Diagnostic traceback string if failed."
     )
@@ -132,7 +135,7 @@ class WorkflowExecutionState(BaseModel):
         default_factory=dict,
         description="Map of step_name to its latest CheckpointRecord.",
     )
-    initial_inputs: dict[str, Any] = Field(
+    initial_inputs: dict[str, object] = Field(
         default_factory=dict,
         description="Initial inputs supplied to the workflow run.",
     )
@@ -241,7 +244,7 @@ class WorkflowMemento(BaseModel):
         default_factory=dict,
         description="Immutable snapshot mapping of step_name to CheckpointRecord.",
     )
-    initial_inputs: dict[str, Any] = Field(
+    initial_inputs: dict[str, object] = Field(
         default_factory=dict,
         description="Initial inputs supplied to run.",
     )
@@ -261,7 +264,7 @@ class WorkflowMemento(BaseModel):
 
     @field_validator("step_checkpoints", "initial_inputs", mode="before")
     @classmethod
-    def _defensive_deepcopy(cls, v: Any) -> Any:
+    def _defensive_deepcopy[T](cls, v: T) -> T:
         """Enforces deep immutability by copying input dictionary structures."""
         return copy.deepcopy(v)
 
