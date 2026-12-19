@@ -15,6 +15,9 @@
 | [**ADR-003**](#adr-003-declarative-workflow-model-runtime-state-serialization) | Declarative Workflow Model & Runtime State Serialization | 2026-09-10 (`v0.3.0`) | **Accepted** | Runtime state and checkpoints serialize to JSON for resumption, while Pydantic v2 DAG schemas enable static analysis. |
 | [**ADR-004**](#adr-004-anti-fake-pass-exercise-gates-boundary-mutation-auditing) | Anti-Fake-Pass Exercise Gates & Boundary Mutation Auditing | 2026-10-18 (`v0.4.0`) | **Accepted** | Zero test collection is a fatal failure; mutation testing audits workflow failure handler efficacy. |
 | [**ADR-005**](#adr-005-topological-dag-pipeline-visualization-critical-path-analysis) | Topological DAG Pipeline Visualization & Critical Path Analysis | 2026-10-14 (`v0.4.0`) | **Accepted** | GitHub Actions and workflow DAGs render directly into Mermaid graphs and compute critical path bottlenecks. |
+| [**ADR-006**](#adr-006-modularity-ceiling-800-lines-for-engine-dsl-modules) | Modularity Ceiling (`<= 800` Lines) for Engine & DSL Modules | 2026-12-16 (`v0.5.5`) | **Accepted** | `src/` modules stay `<= 800` lines; `local_async` engine and DSL builder are split with 1:1 test parity and unchanged public imports. |
+| [**ADR-007**](#adr-007-any-free-domain-ports-typing) | `Any`-Free `domain/` & `ports/` Typing | 2026-12-18 (post-`v0.5.5`, PR #81) | **Accepted** | Bare `Any` is eliminated from `domain/` and `ports/`; enforced by the `hexaqual` AST `domain`/`ports` `Any` gate. |
+| [**ADR-008**](#adr-008-locked-dependency-installs-pip-audit-update-cooldown) | Locked Dependency Installs, `pip-audit` & Update Cooldown | 2026-12-17 (post-`v0.5.5`, PRs #78, #80) | **Accepted** | CI uses `uv sync --locked` plus `pip-audit`; Dependabot/`uv` apply a 7-day cooldown exempting internal `hexa*` packages. |
 
 ---
 
@@ -53,7 +56,7 @@
 - **Alternatives Considered & Rejected**:
   - *Distributed transactions (XA/2PC)*: Rejected due to prohibitive latency, database locking, and failure in cross-service REST/gRPC environments.
 - **Enforcement Mechanism**:
-  - Compensation reversal verification tests in `tests/e2e/test_saga_compensation.py`, `tests/unit/adapters/engines/test_local_async.py`, and `tests/properties/test_dag_oracle.py`.
+  - Compensation reversal verification tests in `tests/e2e/test_saga_compensation.py`, `tests/unit/adapters/engines/local_async/test_engine.py`, and `tests/properties/test_dag_oracle.py`.
 
 ---
 
@@ -107,3 +110,54 @@
   - *External proprietary CI visualization services*: Rejected in favor of an open-source, local-first embeddable CLI command.
 - **Enforcement Mechanism**:
   - Step `Visualize Pipeline DAG & Critical Path via Hexaflow` in all ecosystem `.github/workflows/ci.yml` files.
+
+---
+
+### ADR-006: Modularity Ceiling (`<= 800` Lines) for Engine & DSL Modules
+
+- **Date & Milestone**: 2026-12-16 (`v0.5.5`, PR #75)
+- **Status**: Accepted
+- **Context & Problem Statement**:
+  `adapters/engines/local_async.py` had grown to ~1,360 lines and `dsl/builder.py` was similarly oversized, mixing scheduling, step execution, map fan-out, and trampolines in single modules that were hard to review and inflated AI context windows.
+- **Decision**:
+  Split `local_async.py` into the `adapters/engines/local_async/` package (`engine.py`, `step_runner.py`, `map_runner.py`, `trampolines.py`) and extract `dsl/step_builder.py` from `dsl/builder.py`, keeping every `src/` module `<= 800` lines (per `hexaqual-modularity.md`) with 1:1 mirrored unit tests and unchanged public imports (`hexaflow.Workflow`, `AsyncioWorkflowEngine`).
+- **The Invariant (\"The Why\")**:
+  Production modules stay small and single-purpose without breaking downstream consumers (`hexastack-flow`, `hexaqueue-workflow`, `hexaqual`).
+- **Alternatives Considered & Rejected**:
+  - *Leaving the monolithic engine and documenting it*: Rejected because oversized modules degrade reviewability and invite merge conflicts.
+- **Enforcement Mechanism**:
+  - `hexaqual parity test` and the `hexaqual-modularity.md` agent rule.
+
+---
+
+### ADR-007: `Any`-Free `domain/` & `ports/` Typing
+
+- **Date & Milestone**: 2026-12-18 (PR #81)
+- **Status**: Accepted
+- **Context & Problem Statement**:
+  Bare `Any` annotations in `domain/` and `ports/` erase type information at the exact boundaries where adapters and consumers (`hexastack-flow`, `hexaqueue-workflow`) depend on precise contracts.
+- **Decision**:
+  Eliminate bare `Any` from `domain/` and `ports/` and rely on the `hexaqual` AST `domain`/`ports` `Any` gate (`hexaqual statements check-any`, `hexaqual-domain-any` hook) to keep it that way.
+- **The Invariant (\"The Why\")**:
+  Core workflow models and port contracts are fully typed; `Any` may appear only in adapters where third-party boundaries require it.
+- **Alternatives Considered & Rejected**:
+  - *Prose-only typing guidance*: Rejected because contributors and AI assistants reintroduce `Any` without a deterministic gate.
+- **Enforcement Mechanism**:
+  - `hexaqual statements check-any` in pre-commit and CI.
+
+---
+
+### ADR-008: Locked Dependency Installs, `pip-audit` & Update Cooldown
+
+- **Date & Milestone**: 2026-12-17 (PRs #78, #80)
+- **Status**: Accepted
+- **Context & Problem Statement**:
+  Unpinned installs and immediate adoption of freshly published upstream releases expose CI to supply-chain compromise and non-reproducible builds.
+- **Decision**:
+  CI installs with `uv sync --locked` and runs `pip-audit`; Dependabot and `uv` apply a 7-day update cooldown that exempts internal `hexa*` packages so ecosystem upgrades flow immediately.
+- **The Invariant (\"The Why\")**:
+  CI builds are reproducible from the lockfile and newly published third-party releases are not adopted before the community has had time to flag malicious versions.
+- **Alternatives Considered & Rejected**:
+  - *Floating `uv sync` without `--locked`*: Rejected because resolution drift can silently change tested dependencies.
+- **Enforcement Mechanism**:
+  - `.github/workflows/ci.yml` locked-sync and `pip-audit` steps; `.github/dependabot.yml` cooldown configuration.
