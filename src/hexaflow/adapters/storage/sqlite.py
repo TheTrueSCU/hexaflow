@@ -399,6 +399,7 @@ class SqliteStateStore(WorkflowStateStorePort):
                                 ):
                                     spill_path.unlink(missing_ok=True)
                         except Exception:
+                            # Best-effort spillover cleanup; ignore malformed JSON or OS errors.
                             pass
 
     def _row_to_checkpoint(self, row: sqlite3.Row) -> CheckpointRecord:
