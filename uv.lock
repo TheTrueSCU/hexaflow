@@ -13,6 +13,20 @@ exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
 hexaqual = false
+hexaqueue = false
+hexaqueue-cli = false
+hexaqueue-collateral = false
+hexaqueue-core = false
+hexaqueue-dashboard = false
+hexaqueue-github-runner = false
+hexaqueue-gitlab-runner = false
+hexaqueue-kueue = false
+hexaqueue-monitor = false
+hexaqueue-scanner = false
+hexaqueue-server = false
+hexaqueue-worker = false
+hexaqueue-workflow = false
+pytest-hexaqueue = false
 
 [[package]]
 name = "annotated-doc"
@@ -2011,7 +2025,7 @@ wheels = [
 
 [[package]]
 name = "pytest-hexaqueue"
-version = "0.10.0"
+version = "0.15.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "hexaqueue-collateral" },
@@ -2020,9 +2034,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "pytest" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6c/7a/fde89faec8b85b8abb32d0db07214390138a0050edf9ed640bc1221c7371/pytest_hexaqueue-0.10.0.tar.gz", hash = "sha256:69aaebf5aa8bc38378c19871ab435784d2f8393dd28e1e41d1fee6d638a70f06", size = 28272, upload-time = "2026-11-10T16:44:37.824Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/17/97/2201d2a01ba840575b8ca1c881f61d3b748145c2bbd66397f3d8450931ef/pytest_hexaqueue-0.15.0.tar.gz", hash = "sha256:52cb8dcca3037110685085e0fcd3a736cfb559def991c936f9bb6389cd1d6fe6", size = 30871, upload-time = "2026-12-15T06:38:31.88Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7c/d4/6c3e6dd459be82cdc7198ec08e014295a35c6f2129234de03dc8e53b72eb/pytest_hexaqueue-0.10.0-py3-none-any.whl", hash = "sha256:b1597f13b7ac83549ed8c3ae0727a2a8358da699f2a5160b2044e000b09896fc", size = 36237, upload-time = "2026-11-10T16:44:28.006Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/21/7deada94fcb887b4b8a20b8068b4bd108d276465d21079eaf51d3eb9c852/pytest_hexaqueue-0.15.0-py3-none-any.whl", hash = "sha256:9e15ad534a1a78ef52475e8ab1f9229c6a83920045ecf4d711bf74593d931079", size = 39521, upload-time = "2026-12-15T06:38:23.271Z" },
 ]
 
 [[package]]

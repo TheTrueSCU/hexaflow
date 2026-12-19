@@ -130,4 +130,4 @@ forbidden_modules = [
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = { hexaqual = false }
+exclude-newer-package = { hexaqual = false, hexaqueue = false, hexaqueue-cli = false, hexaqueue-collateral = false, hexaqueue-core = false, hexaqueue-dashboard = false, hexaqueue-github-runner = false, hexaqueue-gitlab-runner = false, hexaqueue-kueue = false, hexaqueue-monitor = false, hexaqueue-scanner = false, hexaqueue-server = false, hexaqueue-worker = false, hexaqueue-workflow = false, pytest-hexaqueue = false }
