@@ -69,7 +69,7 @@ graph TD
    - `StepMiddlewarePort` (Protocol) & `GraphRendererPort` (ABC): Interception hooks and graph output contracts.
 
 3. **Adapters (`hexaflow.adapters`)**:
-   - `adapters.engines.local_async`: `AsyncioWorkflowEngine` (aliased as `LocalAsyncWorkflowEngine`) utilizing `asyncio` task groups and topological scheduling.
+   - `adapters.engines.local_async` (package, split in `v0.5.5` to stay `<= 800` lines per module): `engine.py` (`AsyncioWorkflowEngine`, aliased as `LocalAsyncWorkflowEngine`, using `asyncio` task groups and topological scheduling), `step_runner.py`, `map_runner.py`, and `trampolines.py`. Import via `hexaflow.adapters.engines.local_async` (public API unchanged).
    - `adapters.storage.in_memory`: Ephemeral `InMemoryStateStore` dictionary store for zero-I/O unit tests.
    - `adapters.storage.sqlite`: WAL-mode `SqliteStateStore` with local spillover for large payloads.
    - `adapters.middleware` & `adapters.renderers`: Logging/timing/mock interceptors and Mermaid, DOT, ASCII, JSON renderers.
