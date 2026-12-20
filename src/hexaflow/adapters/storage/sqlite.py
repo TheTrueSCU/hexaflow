@@ -11,7 +11,7 @@ import shutil
 import sqlite3
 import threading
 from collections.abc import Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -389,7 +389,8 @@ class SqliteStateStore(WorkflowStateStorePort):
                 for payload_col in ("input_payload", "output_payload"):
                     val = row[payload_col]
                     if val:
-                        try:
+                        # Best-effort spillover cleanup; ignore malformed JSON or OS errors.
+                        with suppress(json.JSONDecodeError, OSError, TypeError, ValueError):
                             parsed = json.loads(val)
                             if isinstance(parsed, dict) and self.SPILLOVER_KEY in parsed:
                                 spill_path = Path(parsed[self.SPILLOVER_KEY]).resolve()
@@ -398,9 +399,6 @@ class SqliteStateStore(WorkflowStateStorePort):
                                     and spill_path.exists()
                                 ):
                                     spill_path.unlink(missing_ok=True)
-                        except Exception:
-                            # Best-effort spillover cleanup; ignore malformed JSON or OS errors.
-                            pass
 
     def _row_to_checkpoint(self, row: sqlite3.Row) -> CheckpointRecord:
         """Convert a database row into a domain CheckpointRecord."""
