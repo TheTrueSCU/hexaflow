@@ -46,7 +46,7 @@ build-backend = "hatchling.build"
 
 [dependency-groups]
 dev = [
-    "hexaqual[all]>=0.14.4",
+    "hexaqual[all]>=0.15.1",
     "hypothesis>=6.168.0",
     "pip-audit>=2.10.1",
     "playwright>=1.50.0",
