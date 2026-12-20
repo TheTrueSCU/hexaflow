@@ -33,3 +33,23 @@ hf status <run_id>
 # Inspect inputs, outputs, or error tracebacks for any step
 hf inspect <run_id> create_shipment_label
 ```
+
+---
+
+## 2. Prowler Multi-Target Security Posture (`prowler_posture_pipeline.py`)
+
+A fan-out / join-barrier security posture workflow demonstrating:
+* **Stage 1 (Sequential)**: Resolve target identifiers, severity threshold, and run mode from environment variables.
+* **Stage 2 (Concurrent Fan-Out / Split)**: Run Prowler audits in parallel across GitHub, Kubernetes, and cloud targets.
+* **Stage 3 (Join Barrier)**: Aggregate OCSF/JSON findings by severity and optionally fail when high/critical findings exceed zero.
+
+### Running the Example
+
+```bash
+# Safe dry-run (default when PROWLER_DRY_RUN=1 or prowler is not installed)
+uv run python examples/prowler_posture_pipeline.py
+
+# Live execution against configured targets
+PROWLER_DRY_RUN=0 PROWLER_GITHUB_ORG=TheTrueSCU PROWLER_FAIL_ON_FINDINGS=1 \
+  uv run hf run examples/prowler_posture_pipeline.py:wf
+```
