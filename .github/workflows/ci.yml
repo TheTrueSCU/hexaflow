@@ -33,7 +33,7 @@ jobs:
           uvx --python 3.13 --from "hexaflow>=0.5.0" hexaflow graph render .github/workflows/ci.yml --summary --critical-path
 
       - name: Run Quality Gate via Hexaqual
-        uses: TheTrueSCU/hexaqual@4da114b0627888166603bfaa7578d2552a1a9943 # v0.16.0
+        uses: TheTrueSCU/hexaqual@6c89c7e0ee55a38ffa91281bb485a997c58c5f09 # v0.17.0
         with:
           sync-args: "--locked --all-extras --dev"
 
@@ -164,7 +164,7 @@ jobs:
 
       - name: Plan AST-Weighted Changed Mutation Slices
         id: plan
-        uses: TheTrueSCU/hexaqual/.github/actions/mutate-plan@4da114b0627888166603bfaa7578d2552a1a9943 # v0.16.0
+        uses: TheTrueSCU/hexaqual/.github/actions/mutate-plan@6c89c7e0ee55a38ffa91281bb485a997c58c5f09 # v0.17.0
         with:
           mode: changed-slices
           base-ref: ${{ github.base_ref }}
