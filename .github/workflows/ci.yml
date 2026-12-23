@@ -33,7 +33,7 @@ jobs:
           uvx --python 3.13 --from "hexaflow>=0.5.0" hexaflow graph render .github/workflows/ci.yml --summary --critical-path
 
       - name: Run Quality Gate via Hexaqual
-        uses: TheTrueSCU/hexaqual@fbaf899b296b526cf14a87486be726f1da5cf744 # v0.14.1
+        uses: TheTrueSCU/hexaqual@6c89c7e0ee55a38ffa91281bb485a997c58c5f09 # v0.17.0
         with:
           sync-args: "--locked --all-extras --dev"
 
@@ -63,7 +63,7 @@ jobs:
     steps:
       - name: Probe Hexaqueue Cloud Fleet
         id: probe
-        uses: TheTrueSCU/hexaqueue@4dbdf326c8249bb0e939f59a9e0d4b886a02e1b5 # main
+        uses: TheTrueSCU/hexaqueue@d431370aa67f3e75f4bddf6f6e32af41ae60c018 # v0.16.1
         with:
           role: "probe"
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
@@ -164,7 +164,7 @@ jobs:
 
       - name: Plan AST-Weighted Changed Mutation Slices
         id: plan
-        uses: TheTrueSCU/hexaqual/.github/actions/mutate-plan@fbaf899b296b526cf14a87486be726f1da5cf744 # v0.14.1
+        uses: TheTrueSCU/hexaqual/.github/actions/mutate-plan@6c89c7e0ee55a38ffa91281bb485a997c58c5f09 # v0.17.0
         with:
           mode: changed-slices
           base-ref: ${{ github.base_ref }}
@@ -205,7 +205,7 @@ jobs:
 
       - name: Connect to Hexaqueue Cluster (Cloud Execution)
         if: needs.cluster-probe.outputs.cluster_ready == 'true'
-        uses: TheTrueSCU/hexaqueue@4dbdf326c8249bb0e939f59a9e0d4b886a02e1b5 # main
+        uses: TheTrueSCU/hexaqueue@d431370aa67f3e75f4bddf6f6e32af41ae60c018 # v0.16.1
         with:
           cluster-env: ${{ secrets.HEXAQUEUE_ENV }}
           version: ">=0.13.0"
@@ -217,7 +217,7 @@ jobs:
       - name: Rerun Failed Jobs via Hexaqueue Cloud
         id: rerun
         if: needs.cluster-probe.outputs.cluster_ready == 'true' && vars.HEXAQUEUE_UNIFIED_RUN == 'true' && github.run_attempt > 1
-        uses: TheTrueSCU/hexaqueue@4dbdf326c8249bb0e939f59a9e0d4b886a02e1b5 # main
+        uses: TheTrueSCU/hexaqueue@d431370aa67f3e75f4bddf6f6e32af41ae60c018 # v0.16.1
         with:
           role: rerun
           hexaqueue-run-id: github-action-${{ github.event.repository.name }}-${{ github.run_id }}-attempt-${{ needs.cluster-probe.outputs.attempt }}
