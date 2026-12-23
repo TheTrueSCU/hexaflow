@@ -32,7 +32,7 @@ repos:
       - id: validate-pyproject
 
   - repo: https://github.com/TheTrueSCU/hexaqual
-    rev: 273416dd13cae7e43a847dbd9a39a380b3b807dc # v0.15.2
+    rev: 4da114b0627888166603bfaa7578d2552a1a9943 # v0.16.0
     hooks:
       - id: hexaqual-sanity
       - id: hexaqual-domain-any
