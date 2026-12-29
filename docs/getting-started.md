@@ -181,3 +181,4 @@ hexaflow resume <run_id> pipeline.py:wf --db workflows.db
 - Explore [Architecture & Design](architecture.md) to understand state machine lifecycles and ports.
 - Review the complete [API & DSL Reference](api-reference.md).
 - Follow the [Order Fulfillment Tutorial](tutorials/01-order-fulfillment-pipeline.md).
+- Embedding Hexaflow inside a Hexagonal service? See [`hexastack-flow`](https://dopplereffect.us/hexastack/packages/) for the CQRS, DB, and Events adapter, or [`hexaqueue-workflow`](https://dopplereffect.us/hexaqueue/packages/) for distributed cluster execution.
