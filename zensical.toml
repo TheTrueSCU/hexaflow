@@ -11,7 +11,8 @@ nav = [
     { "Guides" = [
         { "Memento Crash Recovery" = "guides/memento.md" },
         { "Step Middleware Pipeline" = "guides/middleware.md" },
-        { "Saga Compensations" = "guides/sagas.md" }
+        { "Saga Compensations" = "guides/sagas.md" },
+        { "External Execution Bridges" = "guides/external-execution-bridges.md" }
     ]},
     { "Tutorials" = [
         { "Order Fulfillment Pipeline" = "tutorials/01-order-fulfillment-pipeline.md" }
