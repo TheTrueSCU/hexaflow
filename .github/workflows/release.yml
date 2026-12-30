@@ -87,10 +87,10 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked --all-extras --dev
 
-      - name: Run Pre-Commit Quality Checks
+      - name: Run Pre-Commit Quality Checks (prek)
         env:
           SKIP: hexaqual-agents
-        run: uv run pre-commit run --all-files
+        run: uvx prek run --all-files
 
   # =========================================================================
   # Stage 3: Test Suite on Tagged Commit
